@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getDatabaseStatus } from '../config/db.js';
 import authRoutes from './authRoutes.js';
 import candidateRoutes from './candidateRoutes.js';
 import interviewRoutes from './interviewRoutes.js';
@@ -11,9 +12,20 @@ import presetRoutes from './presetRoutes.js';
 const router = Router();
 
 router.get('/health', (_req, res) => {
-  res.json({
-    success: true,
-    message: 'TalentDesk API is healthy',
+  const db = getDatabaseStatus();
+  const statusCode = db.connected ? 200 : 503;
+
+  res.status(statusCode).json({
+    success: db.connected,
+    status: db.connected ? 'healthy' : 'unhealthy',
+    message: db.connected
+      ? 'TalentDesk API is healthy'
+      : `TalentDesk API degraded: database is ${db.status}`,
+    database: {
+      status: db.status,
+      name: db.database
+    },
+    uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString()
   });
 });

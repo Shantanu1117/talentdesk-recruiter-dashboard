@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import app from '../src/app.js';
-import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
+import { connectDatabase, disconnectDatabase, normalizeMongoUri, redactMongoUri } from '../src/config/db.js';
 import { Recruiter } from '../src/models/Recruiter.js';
 import { Candidate } from '../src/models/Candidate.js';
 import { Interview } from '../src/models/Interview.js';
@@ -47,10 +47,22 @@ describe('TalentDesk REST API Integration Suite', () => {
     await disconnectDatabase();
   });
 
-  it('GET /api/health returns healthy status', async () => {
+  it('normalizes MongoDB URIs safely without double encoding and redacts credentials', () => {
+    const raw = '"mongodb+srv://demo_user:pa@ss!word@cluster0.example.net/"';
+    expect(normalizeMongoUri(raw)).toBe('mongodb+srv://demo_user:pa%40ss!word@cluster0.example.net/');
+    const encoded = 'mongodb+srv://demo_user:pa%40ss%21word@cluster0.example.net/talentdesk?retryWrites=true';
+    expect(normalizeMongoUri(encoded)).toBe('mongodb+srv://demo_user:pa%40ss!word@cluster0.example.net/talentdesk?retryWrites=true');
+    expect(redactMongoUri('Failed: mongodb+srv://demo_user:secret@cluster0.example.net/')).toBe(
+      'Failed: mongodb+srv://demo_user:***@cluster0.example.net/'
+    );
+  });
+
+  it('GET /api/health returns healthy status with database connectivity info', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('healthy');
+    expect(res.body.database.status).toBe('connected');
   });
 
   it('rejects unauthenticated access to protected routes', async () => {
