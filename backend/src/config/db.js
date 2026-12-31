@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { env } from './env.js';
 
 export const redactMongoUri = (text) => {
-  return String(text || '').replace(/(mongodb(?:\+srv)?:\/\/[^:/@\s]+:)([^@\s]+)(@)/gi, '$1***$3');
+  return String(text || '').replace(/(mongodb(?:\+srv)?:\/\/[^:/@\s]+:)([^\s]+)(@[^/@\s?#]+)/gi, '$1***$3');
 };
 
 export const normalizeMongoUri = (rawUri) => {

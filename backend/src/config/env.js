@@ -21,6 +21,9 @@ if (isProduction) {
   if (!jwtSecret) {
     throw new Error('Missing required environment variable: JWT_SECRET');
   }
+  if (jwtSecret.length < 32) {
+    throw new Error('Production JWT_SECRET must be at least 32 characters long.');
+  }
   if (/^mongodb:\/\/(127\.0\.0\.1|localhost)/i.test(mongoUri)) {
     throw new Error('Production MONGODB_URI must not point to localhost or 127.0.0.1.');
   }
@@ -34,7 +37,7 @@ export const env = {
   mongoDbName: cleanEnvString(process.env.MONGODB_DB_NAME) || 'talentdesk',
   jwtSecret,
   jwtExpiresIn: cleanEnvString(process.env.JWT_EXPIRES_IN) || '7d',
-  clientUrl: cleanEnvString(process.env.CLIENT_URL) || 'http://localhost:5173',
+  clientUrl: cleanEnvString(process.env.CLIENT_URL) || (isProduction ? '' : 'http://localhost:5173'),
   rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 900000,
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX) || 500,
   authRateLimitMax: Number(process.env.AUTH_RATE_LIMIT_MAX) || 100

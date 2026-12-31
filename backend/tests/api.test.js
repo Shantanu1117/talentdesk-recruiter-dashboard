@@ -55,6 +55,9 @@ describe('TalentDesk REST API Integration Suite', () => {
     expect(redactMongoUri('Failed: mongodb+srv://demo_user:secret@cluster0.example.net/')).toBe(
       'Failed: mongodb+srv://demo_user:***@cluster0.example.net/'
     );
+    expect(redactMongoUri('Failed: mongodb+srv://demo_user:pa@ss@cluster0.example.net/')).toBe(
+      'Failed: mongodb+srv://demo_user:***@cluster0.example.net/'
+    );
   });
 
   it('GET /api/health returns healthy status with database connectivity info', async () => {
